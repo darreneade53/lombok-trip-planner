@@ -929,12 +929,15 @@
     });
 
     try {
-      const response = await fetch('/.netlify/functions/generate', {
+      const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(answers)
       });
 
+      if (response.status === 429) {
+        throw new Error('rate');
+      }
       if (!response.ok) throw new Error('Request failed: ' + response.status);
       const data = await response.json();
       const text = data.result;
@@ -948,7 +951,9 @@
       document.getElementById('shareBar').style.display = 'none';
       const errEl = document.getElementById('errorMsg');
       errEl.style.display = 'block';
-      errEl.textContent = 'Something went wrong building your itinerary. Please try refreshing and starting again.';
+      errEl.textContent = err.message === 'rate'
+        ? 'You have built a few itineraries in a short time. Please wait a minute and try again.'
+        : 'Something went wrong building your itinerary. Please try refreshing and starting again.';
     }
   }
 
