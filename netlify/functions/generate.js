@@ -1,36 +1,43 @@
-exports.handler = async function(event) {
-  if (event.httpMethod === 'OPTIONS') {
-    return {
-      statusCode: 200,
-      headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Headers': 'Content-Type',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS'
-      },
-      body: ''
-    };
-  }
+// Builds the Lombok itinerary on the server. The browser sends only the five
+// quiz answers; the prompt is assembled here so the endpoint cannot be used
+// to run arbitrary prompts on our API key.
 
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, body: 'Method Not Allowed' };
-  }
+const ALLOWED_ORIGINS = [
+  'https://plan.discoverlombok.com',
+  'https://www.discoverlombok.com',
+  'https://discoverlombok.com'
+];
 
-  try {
-    const { prompt } = JSON.parse(event.body);
+const styleMap = {
+  surf: 'surfing and coastal exploration, including Selong Belanak and Lancing for beginners, Gerupuk (reached by boat from the village) for all levels, and Mawi, Are Guling and Ekas Bay for intermediate to advanced surfers',
+  snorkel: 'snorkeling, freediving, and marine life at the Gili Islands, the Secret Gilis off the southwest peninsula, Pink Beach 1, Gili Petelu, and Gili Kondo',
+  culture: 'cultural immersion, hiking, rice terrace walks in Tetebatu, Rinjani trekking, Sasak village visits, and waterfall hikes',
+  relax: "relaxation, beautiful beaches, sunset watching, and slow travel across Lombok's finest bays",
+  mix: 'a balanced mix of surfing, snorkeling, cultural experiences, hiking, and beach relaxation'
+};
 
-    // FIXED day count detection — handles "7-day", "7 day", "7days", "7 days" etc.
-    let dayCount = 3;
-    if (/\b10\+?[\s-]*days?\b/i.test(prompt) || /\bten[\s-]*days?\b/i.test(prompt)) {
-      dayCount = 10;
-    } else if (/\b7[\s-]*days?\b/i.test(prompt) || /\bseven[\s-]*days?\b/i.test(prompt)) {
-      dayCount = 7;
-    } else if (/\b5[\s-]*days?\b/i.test(prompt) || /\bfive[\s-]*days?\b/i.test(prompt)) {
-      dayCount = 5;
-    } else if (/\b3[\s-]*days?\b/i.test(prompt) || /\bthree[\s-]*days?\b/i.test(prompt)) {
-      dayCount = 3;
-    }
+const partyMap = {
+  solo: 'a solo traveler who values flexibility, social scenes, and authentic local experiences',
+  couple: 'a couple seeking romance, beautiful sunsets, intimate beaches, and shared adventures',
+  friends: 'a group of friends looking for variety, social atmosphere, surf, and island hopping',
+  family: 'a family with children requiring safe swimming beaches, easy activities, and comfortable logistics'
+};
 
-    const lombokKnowledgeBase = `LOMBOK FACTS — never contradict these.
+const arrivalMap = {
+  bali: 'arriving from Bali, either by fast boat to the Gili Islands or by short flight to Lombok International Airport (LOP). Day 1 should include the journey from Bali and settling into their base.',
+  flight: 'flying direct into Lombok International Airport (LOP) near Praya in central south Lombok. Day 1 should include airport arrival, transfer to their base (approximately 25 minutes to Kuta Lombok), and an easy first afternoon.',
+  already: 'ALREADY BASED IN KUTA LOMBOK. They are already on the island and settled. DO NOT include any arrival day, airport transfers, flights, or journey to Lombok. Day 1 starts immediately in Kuta Lombok with a full day of activities. Treat them as locals who are ready to explore from the moment they wake up.'
+};
+
+const budgetMap = {
+  budget: 'budget travel: local guesthouses, warungs, scooters or shared transport, and shared boat transfers',
+  mid: 'mid range comfort: boutique hotels, a mix of local and western dining, private transfers where needed',
+  premium: 'premium travel: private villas, fine dining, private boat charters, and personal drivers'
+};
+
+const lengthMap = { '3': 3, '5': 5, '7': 7, '10': 10 };
+
+const lombokKnowledgeBase = `LOMBOK FACTS — never contradict these.
 
 SOUTH LOMBOK:
 - Kuta = main hub. All budgets. Excellent restaurant and bar scene throughout Kuta town. NEVER use the word "beachfront" or "beachside" to describe any restaurant, bar, or dining venue in Kuta, none exist. Simply describe dining as being in Kuta town, or at a Kuta restaurant, with no reference to beach proximity at all. Do NOT repeat a specific walking time (such as 2-5 minutes) every time Kuta dining is mentioned, this becomes repetitive across an itinerary, vary the phrasing naturally or omit a specific time. Spas, scooter hire. No boats to Gilis from Kuta.
@@ -113,12 +120,107 @@ HARD RULES:
 - CRITICAL BASING RULE: When the itinerary has the traveller staying overnight somewhere other than their original base (e.g. Tetebatu, Senaru, the Gili Islands, Ekas Bay), all distance and "nearby" language for the following day MUST be calculated FROM that current location, not from Kuta or any earlier base, unless the traveller has explicitly travelled back there. Always reason about where the traveller physically is on each day before describing what is nearby or how far away something is.
 - Sade Village is near Kuta/South Lombok, never describe it as near or a short drive from Tetebatu.`;
 
-    const enforcedPrompt = `${lombokKnowledgeBase}
+const FACT_RULES = `LOMBOK FACTS YOU MUST FOLLOW:
+- Use Kuta Lombok as the reference point for drive times, never Mataram. Once the traveler has moved to a new base, give times from where they are staying that night.
+- Are Guling is a reef break for intermediate and advanced surfers only. Never suggest it for swimming or families.
+- Torok is a calm swimming and casual snorkeling bay. It is not a surf spot.
+- Tampah and Lancing are one bay: Lancing is a wave for beginner to intermediate surfers, Tampah is for swimming and relaxing.
+- Gerupuk breaks are reached by boat from Gerupuk village. Ekas Bay is on the south coast and also needs a boat.
+- Desert Point is on the remote southwestern tip, roughly 2 to 4 hours from Kuta. Only include it for experienced surfers, as its own day or overnight, never as an add on to another day.
+- Use the name Gili Pasir, never Pulau Pasir. It is a sandbar that only appears at low tide, so tell travelers to check tide times.
+- There are two pink beaches: Pink Beach 1 and Pink Beach 2. Pink Beach, Gili Petelu, Gili Pasir, Gili Kondo, Desert Point, Tetebatu and Sembalun are all long drives from Kuta. Never put two of them on the same day.
+- The main Gilis (Trawangan, Meno, Air) are reached by boat from Bangsal or Teluk Nare in the northwest, far from Kuta. Build in a full travel day when moving between the south coast and the Gilis.
+- Rinjani summit treks take two to four days. Only include one on trips of 7 days or more, and say it needs a licensed guide.
+- Only mention places from the list above or places you are certain exist on Lombok. Never invent restaurants, hotels or businesses by name.`;
 
-${prompt}
+const STYLE_RULES = `WRITING RULES:
+- Use American spelling (traveler, color, harbor, snorkeling, personalized).
+- Never use em dashes or en dashes. Use commas or periods instead.
+- Never join words with hyphens to make a descriptive phrase (write "easy for beginners", not "beginner-friendly"; "very good", not "world-class").
+- Never mention AI, artificial intelligence, or that this itinerary was generated. Write as a local guide would.
+- Plain, warm, specific sentences. No hype words like "paradise", "hidden gem" or "breathtaking".`;
 
-CRITICAL: The itinerary length is EXACTLY ${dayCount} days. You must write Day 1 through Day ${dayCount} only, no more and no fewer. Do not add extra days beyond Day ${dayCount} under any circumstances. Max 3 sentences per day. Do not skip or summarise days. After Day ${dayCount} add practical tips (4 bullets max) and ecosystem cards. Stay under 1600 tokens total. Never contradict the facts above. Never use em dashes in your response, use commas instead.`;
+function buildPrompt(a, dayCount) {
+  const alreadyOnLombokNote = a.arrival === 'already'
+    ? '\n\nCRITICAL: This traveler is already based in Kuta Lombok. Day 1 must start with a full day of exploration from Kuta. NO airport, NO arrival logistics, NO journey to Lombok. Jump straight into the adventure.'
+    : '';
 
+  return `${lombokKnowledgeBase}
+
+You are the expert travel planner for Discover Lombok (discoverlombok.com), a premium Indonesian travel guide. Create a ${dayCount} day Lombok itinerary for ${partyMap[a.party]}, focused on ${styleMap[a.style]}, ${arrivalMap[a.arrival]}, traveling on a ${budgetMap[a.budget]} basis.${alreadyOnLombokNote}
+
+${FACT_RULES}
+
+${STYLE_RULES}
+
+CRITICAL LENGTH RULE: The itinerary must contain EXACTLY ${dayCount} days, numbered Day 1 through Day ${dayCount}. Do not write more days, do not write fewer days, do not stop early, do not continue past Day ${dayCount} under any circumstances.
+
+Use EXACTLY these section markers in your response:
+
+ITINERARY_NAME: [Short evocative name, e.g. "The Surf and Soul Loop"]
+
+SUMMARY_TAGS: [Exactly 5 tags separated by | matching: trip length, main style, party type, budget, main regions]
+
+DAYS:
+Repeat this block for EVERY day, from Day 1 to Day ${dayCount}, and then STOP:
+DAY_START
+DAY_NUMBER: Day [N]
+DAY_TITLE: [Short evocative title for the day]
+DAY_CONTENT: [2-3 sentences. Be SPECIFIC to Lombok. Name real beaches, villages, and regions as appropriate to the travel style: Tanjung Aan, Kuta Lombok, Selong Belanak, Mawun Beach, Are Guling, Gerupuk, Mawi, Tampah and Lancing, Torok, Ekas Bay, Senggigi, Nipah, Malimbu Hill, Pura Batu Bolong, Tetebatu, Sembalun Valley, Gili Trawangan, Gili Meno, Gili Air, the Secret Gilis, Gili Kondo, Pink Beach 1, Pink Beach 2, Gili Pasir, Desert Point, Sade Village, Sukarara, Narmada, Benang Kelambu, Tiu Kelep waterfalls.]
+DAY_TAGS: [3-4 activity tags separated by |]
+DAY_END
+
+PRACTICAL_TITLE: Getting Around
+PRACTICAL_CONTENT: [3 sentences on transport, basing strategy, and key logistics for this specific itinerary]
+
+ACCOMMODATION_TITLE: Where to Stay
+ACCOMMODATION_CONTENT: [2-3 sentences with specific area recommendations matching budget and style. Mention LombokStays (lombokstays.com) as the place to search and book accommodation across the island.]
+
+FOOD_TITLE: Eating Well on Lombok
+FOOD_CONTENT: [2 sentences on the food experience relevant to this itinerary. Mention local Sasak cuisine, warungs, and seafood. Do not name any website.]
+
+TIPS_TITLE: Local Tips for This Trip
+TIPS_CONTENT: [2-3 specific insider tips directly relevant to this exact itinerary and travel style]
+
+Be specific, warm, and authoritative. No generic travel advice. Every recommendation should be distinctly Lombok. Plain text only, no HTML or markdown. Max 3 sentences per day. Never contradict the facts above. Never use em dashes in your response, use commas instead.`;
+}
+
+function json(statusCode, obj) {
+  return {
+    statusCode,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(obj)
+  };
+}
+
+exports.handler = async function (event) {
+  if (event.httpMethod !== 'POST') {
+    return json(405, { error: 'Method not allowed' });
+  }
+
+  // Block other websites from calling this from a visitor's browser.
+  // Netlify preview and branch deploys (*.netlify.app) are allowed for testing.
+  const origin = event.headers.origin || event.headers.Origin || '';
+  if (origin && !ALLOWED_ORIGINS.includes(origin) && !/^https:\/\/[a-z0-9-]+\.netlify\.app$/.test(origin)) {
+    return json(403, { error: 'Forbidden' });
+  }
+
+  let a;
+  try {
+    a = JSON.parse(event.body || '{}');
+  } catch (e) {
+    return json(400, { error: 'Bad request' });
+  }
+
+  // Only the fixed quiz answers are accepted.
+  if (!styleMap[a.style] || !partyMap[a.party] || !arrivalMap[a.arrival] ||
+      !budgetMap[a.budget] || !lengthMap[a.length]) {
+    return json(400, { error: 'Bad request' });
+  }
+
+  const dayCount = lengthMap[a.length];
+
+  try {
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -129,27 +231,25 @@ CRITICAL: The itinerary length is EXACTLY ${dayCount} days. You must write Day 1
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
         max_tokens: 2000,
-        messages: [{ role: 'user', content: enforcedPrompt }]
+        messages: [{ role: 'user', content: buildPrompt(a, dayCount) }]
       })
     });
 
+    if (!response.ok) {
+      console.error('Anthropic API error', response.status, await response.text());
+      return json(502, { error: 'Itinerary service unavailable' });
+    }
+
     const data = await response.json();
-    const text = data.content.map(c => c.text || '').join('\n');
+    const text = (data.content || []).map(c => c.text || '').join('\n');
+    if (!text.includes('DAY_START')) {
+      console.error('Unexpected model output', data.stop_reason);
+      return json(502, { error: 'Itinerary service unavailable' });
+    }
 
-    return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      },
-      body: JSON.stringify({ result: text })
-    };
-
+    return json(200, { result: text });
   } catch (err) {
-    return {
-      statusCode: 500,
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: JSON.stringify({ error: err.message })
-    };
+    console.error('generate failed', err);
+    return json(500, { error: 'Something went wrong' });
   }
 };
