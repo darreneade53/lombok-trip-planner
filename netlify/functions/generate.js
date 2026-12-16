@@ -40,13 +40,13 @@ const lengthMap = { '3': 3, '5': 5, '7': 7, '10': 10 };
 const lombokKnowledgeBase = `LOMBOK FACTS — never contradict these.
 
 SOUTH LOMBOK:
-- Kuta = main hub. All budgets. Excellent restaurant and bar scene throughout Kuta town. NEVER use the word "beachfront" or "beachside" to describe any restaurant, bar, or dining venue in Kuta, none exist. Simply describe dining as being in Kuta town, or at a Kuta restaurant, with no reference to beach proximity at all. Do NOT repeat a specific walking time (such as 2-5 minutes) every time Kuta dining is mentioned, this becomes repetitive across an itinerary, vary the phrasing naturally or omit a specific time. Spas, scooter hire. No boats to Gilis from Kuta.
+- Kuta = main hub. All budgets. Excellent restaurant and bar scene throughout Kuta town. NEVER use the word "beachfront" or "beachside" to describe any restaurant, bar, or dining venue in Kuta, none exist. Simply describe dining as being in Kuta town, or at a Kuta restaurant, with no reference to beach proximity at all. Do NOT repeat a specific walking time (such as 2-5 minutes) every time Kuta dining is mentioned, this becomes repetitive across an itinerary, vary the phrasing naturally or omit a specific time. Spas, scooter hire. On Lombok, describe massages as traditional Sasak or Indonesian massage, never Balinese massage. No boats to Gilis from Kuta.
 - Selong Belanak = 30min from Kuta. Selong Belanak is WEST of Kuta, not south. Villas (mid-luxury) available if staying overnight there. Beginner surf lessons. Flat bay, no cliffs, no freediving. IMPORTANT: If the traveller is based in Kuta, Selong Belanak is a day trip only, do NOT suggest relaxing at a villa there or staying overnight unless the itinerary specifically moves their base to Selong Belanak.
 - Tanjung Aan = 10min from Kuta. IMPORTANT: Tanjung Aan is 40mins from Selong Belanak, NOT 10mins. Only quote the 10min distance when the traveller is based in Kuta. If they are at Selong Belanak, the distance to Tanjung Aan is 40mins. Day trip only, NO accommodation. Approximately 1 beach club and a few local warungs. Resort under construction. BUKIT MERESE hill above = best sunset in South Lombok, always recommend for afternoon visits.
 - Mawun = 20-25min from Kuta. Mawun is WEST of Kuta, not south. Day trip only, NO accommodation. Bay with 2 headlands (not cliffs). Warungs only.
 - Gerupuk = 15min from Kuta. Surf camps and warungs only (NO beach clubs). Boat out to LOCAL Gerupuk bay breaks only. Gerupuk is EAST of Kuta. IMPORTANT: Do NOT name Bangko-Bangko as a Gerupuk break, Bangko-Bangko is a completely different location on the opposite side of the island, see Desert Point below. Do NOT mention a break called "Periscope" or "Periscopes" under any circumstances, this break does not exist in Lombok, it is in Sumbawa, a different island entirely.
 - Desert Point = far South West of Lombok, opposite side of the island from Gerupuk. Also known locally as BANGKO-BANGKO, this is the correct and only name/location pairing, Bangko-Bangko IS Desert Point, located South West, never East near Gerupuk. NEVER combine Gerupuk and Desert Point/Bangko-Bangko in the same day, they are on completely opposite sides of the island. Each requires a separate full day trip.
-- Torok = 40min from Kuta. Quiet beach, day trip.
+- Torok = 45min WEST of Kuta, beyond Selong Belanak. Torok is never east of Kuta. Quiet beach, day trip.
 - Ekas Bay = 1hr15min from Kuta. Remote surf. THIS IS THE ACCOMMODATION HUB for the East Lombok region, villas and lodging are concentrated at Ekas Bay, not at Pink Beach or Kondo Beach themselves. Ekas Bay to Pink Beach = 45min by car.
 - Pink Beach = 1hr30min from Kuta (East Lombok). Day trip only, good snorkelling. IMPORTANT: Pink Beach itself has scarce accommodation and is remote, do NOT describe any villa as "steps away" or walking distance from Pink Beach. Any villa stay for this region should be framed as based at Ekas Bay, 45min away, with Pink Beach visited as a day trip from there.
 - Kondo Beach (Pantai Kondo, Gili Kondo access) = 2hr30min from Kuta (East Lombok). This is where travellers DRIVE TO and then catch a short boat crossing to Gili Kondo, the boat departs from Kondo Beach only, never directly from Pink Beach or from a villa. Pink Beach to Kondo Beach = 2hrs, NEVER combine in one day, each requires a separate full day trip from the Ekas Bay base. Kondo Beach is ALSO accessible from Sembalun (Central/North Lombok, near the Rinjani trekking base) in 1hr30min, making Gili Kondo a viable extension day for itineraries based in Sembalun, not only from Ekas Bay.
@@ -93,7 +93,7 @@ WEST LOMBOK / SENGGIGI:
 - Teluk Nare = 35min from Senggigi. Fast boat departure point for Gilis.
 - Mataram (capital) = 30min from Senggigi, 1hr from Kuta. Not a tourist destination.
 
-KEY DISTANCES FROM KUTA: Airport 25min, Tanjung Aan 10min, Gerupuk 15min, Mawun 20-25min, Torok 40min, Selong Belanak 30min, Ekas Bay 1hr15, Pink Beach 1hr30, Tetebatu 1hr30, Mataram 1hr, Senggigi 1hr25, Teluk Nare 1hr40, Bangsal 1hr50, Senaru 3hrs, Kondo Beach 2hr30, Secret Gili departure point 1hr30.
+KEY DISTANCES FROM KUTA: Airport 25min, Tanjung Aan 10min, Gerupuk 15min, Mawun 20-25min, Torok 45min (west), Selong Belanak 30min, Ekas Bay 1hr15, Pink Beach 1hr30, Tetebatu 1hr30, Mataram 1hr, Senggigi 1hr25, Teluk Nare 1hr40, Bangsal 1hr50, Senaru 3hrs, Kondo Beach 2hr30, Secret Gili departure point 1hr30.
 FROM AIRPORT: Kuta 25min, Senggigi 1hr5, Bangsal/Teluk Nare 1hr20.
 FROM EKAS BAY: Pink Beach 45min, always drive (never boat) between Ekas Bay, Pink Beach, and Kondo Beach.
 FROM SEMBALUN: Kondo Beach (Gili Kondo access) 1hr30min, Senaru 50min. Gili Kondo can be a viable extension day from a Sembalun base.
@@ -118,12 +118,14 @@ HARD RULES:
 - Bangko-Bangko IS Desert Point, located South West Lombok. NEVER name Bangko-Bangko as a break near Gerupuk, which is East of Kuta. These are opposite sides of the island.
 - NEVER mention a surf break called "Periscope" or "Periscopes" anywhere in any itinerary, it does not exist in Lombok, it is located in Sumbawa, a separate island.
 - CRITICAL BASING RULE: When the itinerary has the traveller staying overnight somewhere other than their original base (e.g. Tetebatu, Senaru, the Gili Islands, Ekas Bay), all distance and "nearby" language for the following day MUST be calculated FROM that current location, not from Kuta or any earlier base, unless the traveller has explicitly travelled back there. Always reason about where the traveller physically is on each day before describing what is nearby or how far away something is.
-- Sade Village is near Kuta/South Lombok, never describe it as near or a short drive from Tetebatu.`;
+- Sade Village is near Kuta/South Lombok, never describe it as near or a short drive from Tetebatu.
+- Torok is 45min WEST of Kuta, never east.
+- Massages and spa treatments on Lombok are traditional Sasak or Indonesian massage, never "Balinese massage".`;
 
 const FACT_RULES = `LOMBOK FACTS YOU MUST FOLLOW:
 - Use Kuta Lombok as the reference point for drive times, never Mataram. Once the traveler has moved to a new base, give times from where they are staying that night.
 - Are Guling is a reef break for intermediate and advanced surfers only. Never suggest it for swimming or families.
-- Torok is a calm swimming and casual snorkeling bay. It is not a surf spot.
+- Torok is a calm swimming and casual snorkeling bay, 45 minutes west of Kuta. It is not a surf spot.
 - Tampah and Lancing are one bay: Lancing is a wave for beginner to intermediate surfers, Tampah is for swimming and relaxing.
 - Gerupuk breaks are reached by boat from Gerupuk village. Ekas Bay is on the south coast and also needs a boat.
 - Desert Point is on the remote southwestern tip, roughly 2 to 4 hours from Kuta. Only include it for experienced surfers, as its own day or overnight, never as an add on to another day.
